@@ -10,7 +10,7 @@ import SwiftUI
 struct ContentView: View {
     var body: some View {
         VStack {
-            ModuleView()
+            Text("TODO: build out the view here")
         }
         .padding()
     }
