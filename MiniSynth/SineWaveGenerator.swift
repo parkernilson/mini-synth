@@ -36,7 +36,12 @@ class SineWaveGenerator {
 
         AUAudioUnit.registerSubclass(ModulatedOscillatorAudioUnit.self, as: oscDesc, name: "Modulated Oscillator", version: 1)
         AUAudioUnit.registerSubclass(LFOAudioUnit.self, as: lfoDesc, name: "LFO", version: 1)
-
+        
+        // TODO: I think I can use the helpers from AudioKit to instantiate and register these AVAudioUnits better:
+        // See Oscillator from SoundpipeAudioKit, where it instantiates its avAudioNode like this:
+        // public var avAudioNode = instantiate(instrument: "oscl")
+        // This works because they have set up a global way to instantiate audio nodes via semaphores.
+        
         // Instantiate and connect
         AVAudioUnit.instantiate(with: lfoDesc, options: []) { [weak self] lfoUnit, _ in
             guard let self = self, let lfoUnit = lfoUnit else { return }
@@ -56,6 +61,10 @@ class SineWaveGenerator {
 
                 self.audioEngine.attach(lfoUnit)
                 self.audioEngine.attach(oscUnit)
+                // TODO: how do I set this up in a way such that I can dynamically connect and
+                // disconnect the audio units from eachother?
+                // When I comment out the connect from lfoUnot to oscUnit, it stops working...
+                // Why exactly is that?
                 self.audioEngine.connect(lfoUnit, to: oscUnit, fromBus: 0, toBus: 0, format: format)
                 self.audioEngine.connect(oscUnit, to: self.audioEngine.mainMixerNode, format: format)
                 self.audioEngine.connect(self.audioEngine.mainMixerNode, to: self.audioEngine.outputNode, format: format)
