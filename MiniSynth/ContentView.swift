@@ -8,11 +8,57 @@
 import SwiftUI
 
 struct ContentView: View {
+    @State private var audioManager = AudioManager()
+
     var body: some View {
-        VStack {
-            Text("TODO: build out the view here")
+        VStack(spacing: 20) {
+            Text("MiniSynth")
+                .font(.largeTitle)
+                .fontWeight(.bold)
+
+            Text(audioManager.isPlaying ? "Playing 440Hz Sine Wave" : "Stopped")
+                .font(.title3)
+                .foregroundColor(audioManager.isPlaying ? .green : .gray)
+
+            Button(action: {
+                audioManager.togglePlayback()
+            }) {
+                Text(audioManager.isPlaying ? "Stop" : "Play")
+                    .font(.title2)
+                    .foregroundColor(.white)
+                    .frame(width: 200, height: 60)
+                    .background(audioManager.isPlaying ? Color.red : Color.blue)
+                    .cornerRadius(10)
+            }
         }
         .padding()
+    }
+}
+
+// Observable object to manage audio state
+@Observable
+class AudioManager {
+    var isPlaying = false
+    private var sineWaveGenerator: SineWaveGenerator?
+
+    func togglePlayback() {
+        if isPlaying {
+            stop()
+        } else {
+            play()
+        }
+    }
+
+    func play() {
+        sineWaveGenerator = SineWaveGenerator()
+        sineWaveGenerator?.start()
+        isPlaying = true
+    }
+
+    func stop() {
+        sineWaveGenerator?.stop()
+        sineWaveGenerator = nil
+        isPlaying = false
     }
 }
 
