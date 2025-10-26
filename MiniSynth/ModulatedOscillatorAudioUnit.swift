@@ -68,13 +68,27 @@ class ModulatedOscillatorAudioUnit: AUAudioUnit {
                 }
             }
 
-            var pullFlags = AudioUnitRenderActionFlags()
-            var status: OSStatus = noErr
-            withUnsafeMutablePointer(to: &inputBufferList) { ablPtr in
-                status = pullInputBlock?(&pullFlags, timestamp, frameCount, 0, ablPtr) ?? -1
+            // Try to pull input (modulation) signal
+            var hasInput = false
+            if let pullBlock = pullInputBlock {
+                var pullFlags = AudioUnitRenderActionFlags()
+                var status: OSStatus = noErr
+                withUnsafeMutablePointer(to: &inputBufferList) { ablPtr in
+                    status = pullBlock(&pullFlags, timestamp, frameCount, 0, ablPtr)
+                }
+                hasInput = (status == noErr)
             }
 
-            let hasInput = (status == noErr)
+            #if DEBUG
+            struct DebugCounter {
+                static var count = 0
+            }
+            if DebugCounter.count < 3 {
+                DebugCounter.count += 1
+                print("Osc render: hasInput=\(hasInput), pullInputBlock=\(pullInputBlock != nil)")
+            }
+            #endif
+
             var phase = phaseStorage.value
 
             for frame in 0..<Int(frameCount) {

@@ -30,6 +30,19 @@ struct ContentView: View {
                     .background(audioManager.isPlaying ? Color.red : Color.blue)
                     .cornerRadius(10)
             }
+
+            if audioManager.isPlaying {
+                Button(action: {
+                    audioManager.toggleLFO()
+                }) {
+                    Text(audioManager.lfoConnected ? "Disconnect LFO" : "Connect LFO")
+                        .font(.title3)
+                        .foregroundColor(.white)
+                        .frame(width: 200, height: 50)
+                        .background(audioManager.lfoConnected ? Color.orange : Color.green)
+                        .cornerRadius(10)
+                }
+            }
         }
         .padding()
     }
@@ -39,6 +52,7 @@ struct ContentView: View {
 @Observable
 class AudioManager {
     var isPlaying = false
+    var lfoConnected = false
     private var sineWaveGenerator: SineWaveGenerator?
 
     func togglePlayback() {
@@ -59,6 +73,17 @@ class AudioManager {
         sineWaveGenerator?.stop()
         sineWaveGenerator = nil
         isPlaying = false
+        lfoConnected = false
+    }
+
+    func toggleLFO() {
+        if lfoConnected {
+            sineWaveGenerator?.disconnectLFO()
+            lfoConnected = false
+        } else {
+            sineWaveGenerator?.connectLFO()
+            lfoConnected = true
+        }
     }
 }
 
